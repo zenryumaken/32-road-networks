@@ -51,9 +51,11 @@ def main():
     if data[-1] != 10:
         data += b'\n'
     # Numbers are separated by single spaces / LFs and the file ends with LF:
-    # map both separators to commas, drop the trailing one, wrap as a JSON
-    # array and let the C scanner produce every int at once.
-    a = scan('[' + data.translate(_TBL)[:-1].decode('ascii') + ']', 0)[0]
+    # map both separators to commas, wrap as a JSON array and let the C
+    # scanner produce every int at once. The trailing comma is closed with a
+    # dummy 0 (never read: every index below is bounded by the map headers)
+    # instead of slicing it off, which would copy the whole translated input.
+    a = scan('[' + data.translate(_TBL).decode('ascii') + '0]', 0)[0]
 
     lines = []
     append_line = lines.append
